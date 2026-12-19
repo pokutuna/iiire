@@ -153,6 +153,7 @@ enum SettingsKey {
     static let model = "model"
     static let language = "language"
     static let hint = "hint"
+    static let transcriptModes = "transcriptModes"
     static let shortcut = "shortcut"
     static let inputDeviceUID = "inputDeviceUID"
     static let outputMethod = "outputMethod"
@@ -184,6 +185,7 @@ enum Defaults {
         static let clipboardRestoreDelayMs = 1000
         static let pasteKeystroke = PasteKeystroke.rightCommand.rawValue
         static let appRules = "[]"
+        static let transcriptModes = "{}"
     }
 
     static func register() {
@@ -191,6 +193,7 @@ enum Defaults {
             SettingsKey.model: Initial.model,
             SettingsKey.language: Initial.language,
             SettingsKey.hint: "",
+            SettingsKey.transcriptModes: Initial.transcriptModes,
             SettingsKey.shortcut: "",
             SettingsKey.inputDeviceUID: "",
             SettingsKey.outputMethod: Initial.outputMethod,
@@ -215,6 +218,8 @@ enum Defaults {
     static var model: RecognitionModel { .find(string(SettingsKey.model)) }
     static var language: String { string(SettingsKey.language) }
     static var hint: String { string(SettingsKey.hint) }
+    /// モデルごとに選んだ書き起こしのモード
+    static var transcriptModes: [String: String] { SavedTranscriptModes.decode(string(SettingsKey.transcriptModes)) }
     static var shortcut: Shortcut { Shortcut.decode(string(SettingsKey.shortcut)) ?? .default }
     static var inputDeviceUID: String { string(SettingsKey.inputDeviceUID) }
     static var soundCue: Bool { UserDefaults.standard.bool(forKey: SettingsKey.soundCue) }

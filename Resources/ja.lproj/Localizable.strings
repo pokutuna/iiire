@@ -138,3 +138,5 @@
 "⇧ alone takes over typing. Add ⌃, ⌥ or ⌘." = "⇧ だけだと大文字が打てなくなります。⌃、⌥、⌘ のいずれかを加えてください。";
 "Disconnected Microphone" = "接続されていないマイク";
 "This action can't be undone." = "この操作はもとに戻せません。";
+"Transcript Mode" = "書き起こしモード";
+"%@ (default)" = "%@ (既定)";
