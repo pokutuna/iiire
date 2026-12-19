@@ -254,6 +254,7 @@ private struct RecognitionSettings: View {
     @AppStorage(SettingsKey.model) private var model = Defaults.Initial.model
     @AppStorage(SettingsKey.language) private var language = Defaults.Initial.language
     @AppStorage(SettingsKey.hint) private var hint = ""
+    @AppStorage(SettingsKey.transcriptModes) private var transcriptModesJSON = Defaults.Initial.transcriptModes
 
     var body: some View {
         let m = RecognitionModel.find(model)
@@ -274,6 +275,14 @@ private struct RecognitionSettings: View {
                         Text("English").tag("en")
                     }
                 }
+                // モードの一覧は worker が読み込んだモデルから届く。名前はモデルのものをそのまま出す
+                if let modes = state.transcriptModes, modes.model == model {
+                    Picker("Transcript Mode", selection: transcriptMode(modes)) {
+                        ForEach(modes.choices, id: \.self) { c in
+                            Text(c == modes.defaultMode ? String(localized: "\(c) (default)") : c).tag(c)
+                        }
+                    }
+                }
             } footer: {
                 Text("✓ marks downloaded models. A model is downloaded from Hugging Face when you first select it.")
                     .font(.caption).foregroundStyle(.secondary)
@@ -292,6 +301,13 @@ private struct RecognitionSettings: View {
         .settingsForm()
         .onAppear { state.refreshModels() }
         .onChange(of: model) { state.modelChanged() }
+    }
+
+    private func transcriptMode(_ modes: TranscriptModes) -> Binding<String> {
+        Binding(
+            get: { modes.selected(saved: SavedTranscriptModes.decode(transcriptModesJSON)) },
+            set: { transcriptModesJSON = SavedTranscriptModes.setting($0, for: modes, in: transcriptModesJSON) }
+        )
     }
 
     @ViewBuilder

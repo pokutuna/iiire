@@ -10,6 +10,8 @@ final class AppState: ObservableObject {
 
     @Published private(set) var phase: Phase = .idle
     @Published private(set) var workerState: SpeechWorker.State = .stopped
+    /// worker が読み込んだモデルの書き起こしのモード。モードのないモデルや、読み込み中は nil
+    @Published private(set) var transcriptModes: TranscriptModes?
     @Published private(set) var history: [String] = []
     @Published private(set) var lastError: String?
     @Published private(set) var hudPosition = Defaults.hudPosition
@@ -46,6 +48,7 @@ final class AppState: ObservableObject {
         worker.onStateChange = { [weak self] s in
             guard let self else { return }
             workerState = s
+            transcriptModes = worker.transcriptModes
             if phase == .transcribing { hud.update() }
             if case .loading = s { watchModelDownload() } else { refreshModels() }
         }

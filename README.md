@@ -86,6 +86,7 @@ defaults delete io.github.pokutuna.iiire     # 設定
     - [ReazonSpeech v2](https://huggingface.co/sakasegawa/reazonspeech-nemo-v2-GGUF)（日本語）
     - [Parakeet TDT-CTC ja](https://huggingface.co/sakasegawa/parakeet-tdt_ctc-0.6b-ja-GGUF)（日本語・短い発話向け）
     - [Qwen3-ASR 0.6B](https://huggingface.co/sakasegawa/Qwen3-ASR-0.6B-GGUF) / [1.7B](https://huggingface.co/sakasegawa/Qwen3-ASR-1.7B-GGUF)（多言語 / ヒント・プロンプト指定に対応）
+  - 書き起こしモードを選べるモデル（Haas ja v1.5 など）では「書き起こしモード」を選べます。モードの名前はモデルのものをそのまま表示します。Haas ja v1.5 の `verbatim`（既定）は「えーと」などのフィラーも含めて話したとおりに、`intended` はフィラーや言い直しを除いて書き起こします。選んだモードはモデルごとに保存されます。
 - **出力方法・アプリ別ルール（出力・アプリ）**
   - 「カーソル位置に入力（元のクリップボードを復元）」「入力してクリップボードにも残す」「クリップボードにコピーのみ」から選択できます。
   - ペースト時のキー送信方法を変更できるほか、独自のキーバインドを設定したエディタなど、`⌘V` 以外でペーストするアプリごとに個別のルール（`⌃Y` を送るなど）を設定できます。

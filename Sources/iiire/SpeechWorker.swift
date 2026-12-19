@@ -20,6 +20,9 @@ final class SpeechWorker {
     private(set) var state: State = .stopped {
         didSet { if state != oldValue { onStateChange?(state) } }
     }
+    /// 読み込んだモデルの書き起こしのモード。`ready` を受け取ってから決まり、onStateChange より前に入る
+    private(set) var transcriptModes: TranscriptModes?
+    private var model = ""
     private var process: Process?
     private var stdin: FileHandle?
     private var outputs: [FileHandle] = []
@@ -45,6 +48,7 @@ final class SpeechWorker {
 
     func start(model: String) {
         stop()
+        self.model = model
         guard let exe = Self.resolveExecutable() else {
             state = .failed(String(localized: "The speech command was not found. Set its path in Settings."))
             return
@@ -106,6 +110,7 @@ final class SpeechWorker {
         outputs = []
         if p.isRunning { p.terminate() }
         failAll(WorkerError(message: String(localized: "The worker was stopped.")))
+        transcriptModes = nil
         state = .stopped
     }
 
@@ -124,6 +129,10 @@ final class SpeechWorker {
         guard case .ready = state else { throw WorkerError(message: stateMessage) }
         var req: [String: Any] = ["type": "transcribe", "id": id, "sample_rate": sampleRate]
         req.merge(options) { _, new in new }
+        // モードは読み込んだモデルによるので、準備ができてから決める
+        if let mode = transcriptModes?.requested(saved: Defaults.transcriptModes) {
+            req["transcript_mode"] = mode
+        }
         data.append(Self.encode([req]))
 
         return try await withCheckedThrowingContinuation { cont in
@@ -250,6 +259,8 @@ final class SpeechWorker {
         let id = obj["id"] as? String
         switch type {
         case "ready":
+            transcriptModes = TranscriptModes.parse(model: model, info: obj["model"] as? [String: Any],
+                                                     defaults: obj["defaults"] as? [String: Any])
             state = .ready
             let waiters = readyWaiters.values
             readyWaiters = [:]
@@ -300,6 +311,7 @@ final class SpeechWorker {
     private func didTerminate(_ proc: Process, status: Int32) {
         guard proc === process else { return } // stop() で止めたもの
         process = nil
+        transcriptModes = nil
         stdin = nil
         outputs = []
         let tail = String(decoding: stderrBuffer, as: UTF8.self)
