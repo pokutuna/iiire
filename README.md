@@ -82,6 +82,7 @@ defaults delete io.github.pokutuna.iiire     # 設定
   - 日本語の入力には、高速で語彙登録にも対応している **Haas ja v1.5**（既定）がおすすめです。他のモデルも選択時に自動でダウンロードされます。
     - [Haas ja v1.5](https://huggingface.co/sakasegawa/Haas-ja-v1.5-GGUF)（**おすすめ・既定** / 日本語・高速 / 固有名詞の「表記=読み」登録に対応）
     - [Haas ja v1.0](https://huggingface.co/sakasegawa/Haas-ja-v1.0-GGUF)（日本語・高速 / 固有名詞の「表記=読み」登録に対応）
+    - [Haas ja v1.0 dialogue](https://huggingface.co/sakasegawa/Haas-ja-v1.0-dialogue-GGUF)（日本語・相づちや短い返事向け / DeNA による音声対話向けの調整版 / 「表記=読み」登録に対応）
     - [ReazonSpeech v2](https://huggingface.co/sakasegawa/reazonspeech-nemo-v2-GGUF)（日本語）
     - [Parakeet TDT-CTC ja](https://huggingface.co/sakasegawa/parakeet-tdt_ctc-0.6b-ja-GGUF)（日本語・短い発話向け）
     - [Qwen3-ASR 0.6B](https://huggingface.co/sakasegawa/Qwen3-ASR-0.6B-GGUF) / [1.7B](https://huggingface.co/sakasegawa/Qwen3-ASR-1.7B-GGUF)（多言語 / ヒント・プロンプト指定に対応）

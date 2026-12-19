@@ -13,6 +13,7 @@ struct RecognitionModel: Identifiable, Hashable {
     static let all: [RecognitionModel] = [
         .init(id: "haas-ja-v1.5", label: String(localized: "Haas ja v1.5 (ja, fast, 0.68 GB)"), takesPrompt: false, takesKeywords: true),
         .init(id: "haas-ja-v1.0", label: String(localized: "Haas ja v1.0 (ja, fast, 0.66 GB)"), takesPrompt: false, takesKeywords: true),
+        .init(id: "haas-ja-v1.0-dialogue", label: String(localized: "Haas ja v1.0 dialogue (ja, short replies, 0.66 GB)"), takesPrompt: false, takesKeywords: true),
         .init(id: "reazonspeech-v2", label: "ReazonSpeech v2 (ja, 0.66 GB)", takesPrompt: false, takesKeywords: false),
         .init(id: "parakeet-tdt_ctc-0.6b-ja", label: String(localized: "Parakeet TDT-CTC ja (ja, short utterances, 0.66 GB)"), takesPrompt: false, takesKeywords: false),
         .init(id: "qwen3-asr-0.6b", label: String(localized: "Qwen3-ASR 0.6B (multilingual, 0.84 GB)"), takesPrompt: true, takesKeywords: false),
