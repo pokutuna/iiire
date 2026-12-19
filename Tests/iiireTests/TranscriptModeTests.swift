@@ -18,6 +18,14 @@ final class TranscriptModeTests: XCTestCase {
         XCTAssertEqual(TranscriptModes.parse(model: "haas-ja-v1.5", info: haasInfo), haas)
     }
 
+    /// worker の起動フラグで既定のモードを変えていたら、それを既定として扱う
+    func testParsePrefersWorkerDefaults() {
+        let modes = TranscriptModes.parse(model: "haas-ja-v1.5", info: haasInfo, defaults: ["transcript_mode": "intended"])
+        XCTAssertEqual(modes?.defaultMode, "intended")
+        XCTAssertEqual(modes?.requested(saved: ["haas-ja-v1.5": "verbatim"]), "verbatim")
+        XCTAssertEqual(TranscriptModes.parse(model: "haas-ja-v1.5", info: haasInfo, defaults: ["transcript_mode": "clean"]), haas)
+    }
+
     func testModelWithoutModesHasNone() {
         let info: [String: Any] = ["options": [["name": "keywords", "type": "string"]]]
         XCTAssertNil(TranscriptModes.parse(model: "haas-ja-v1.0", info: info))

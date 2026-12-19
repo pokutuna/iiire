@@ -259,7 +259,8 @@ final class SpeechWorker {
         let id = obj["id"] as? String
         switch type {
         case "ready":
-            transcriptModes = TranscriptModes.parse(model: model, info: obj["model"] as? [String: Any])
+            transcriptModes = TranscriptModes.parse(model: model, info: obj["model"] as? [String: Any],
+                                                     defaults: obj["defaults"] as? [String: Any])
             state = .ready
             let waiters = readyWaiters.values
             readyWaiters = [:]

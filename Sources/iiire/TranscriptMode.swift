@@ -9,12 +9,15 @@ struct TranscriptModes: Equatable {
     let choices: [String]
     let defaultMode: String
 
-    /// `ready` の `model` から読む。`transcript_mode` を受け付けないモデルなら nil
-    static func parse(model: String, info: [String: Any]?) -> TranscriptModes? {
+    /// `ready` の `model` と `defaults` から読む。`transcript_mode` を受け付けないモデルなら nil。
+    /// 既定のモードは、worker の起動フラグで決めたもの (`defaults`) をモデル自身の既定より優先する。
+    /// どちらもリクエストで省いたときに worker が使うモードなので、送らずに済む
+    static func parse(model: String, info: [String: Any]?, defaults: [String: Any]? = nil) -> TranscriptModes? {
         guard let options = info?["options"] as? [[String: Any]],
               let option = options.first(where: { $0["name"] as? String == "transcript_mode" }),
               let choices = option["choices"] as? [String], !choices.isEmpty else { return nil }
-        let defaultMode = (option["default"] as? String).flatMap { choices.contains($0) ? $0 : nil } ?? choices[0]
+        let valid = { (v: Any?) in (v as? String).flatMap { choices.contains($0) ? $0 : nil } }
+        let defaultMode = valid(defaults?["transcript_mode"]) ?? valid(option["default"]) ?? choices[0]
         return TranscriptModes(model: model, choices: choices, defaultMode: defaultMode)
     }
 
