@@ -34,7 +34,7 @@ make install            # /Applications にインストールして起動（管�
 - **マイク**: 音声の録音に必要です
 - **アクセシビリティ**: カーソル位置へのテキスト入力や、修飾キー単独のホットキー検知に必要です
 
-初回起動時に、音声認識モデル（約 0.66 GB）を Hugging Face からダウンロードします。保存先は speech.cpp のキャッシュディレクトリ `~/Library/Caches/speech.cpp` です。
+初回起動時に、音声認識モデル（約 0.68 GB）を Hugging Face からダウンロードします。保存先は speech.cpp のキャッシュディレクトリ `~/Library/Caches/speech.cpp` です。
 
 ### 更新するとき
 
@@ -79,8 +79,9 @@ defaults delete io.github.pokutuna.iiire     # 設定
 - **ホットキー・マイク（一般）**
   - 右 ⌥・右 ⌘・Fn などの修飾キー単独、または `⌥Space` などのキーの組み合わせをホットキーに登録できます。
 - **認識モデル・語彙登録（認識）**
-  - 日本語の入力には、高速で語彙登録にも対応している **Haas ja v1.0**（既定）がおすすめです。他のモデルも選択時に自動でダウンロードされます。
-    - [Haas ja v1.0](https://huggingface.co/sakasegawa/Haas-ja-v1.0-GGUF)（**おすすめ・既定** / 日本語・高速 / 固有名詞の「表記=読み」登録に対応）
+  - 日本語の入力には、高速で語彙登録にも対応している **Haas ja v1.5**（既定）がおすすめです。他のモデルも選択時に自動でダウンロードされます。
+    - [Haas ja v1.5](https://huggingface.co/sakasegawa/Haas-ja-v1.5-GGUF)（**おすすめ・既定** / 日本語・高速 / 固有名詞の「表記=読み」登録に対応）
+    - [Haas ja v1.0](https://huggingface.co/sakasegawa/Haas-ja-v1.0-GGUF)（日本語・高速 / 固有名詞の「表記=読み」登録に対応）
     - [ReazonSpeech v2](https://huggingface.co/sakasegawa/reazonspeech-nemo-v2-GGUF)（日本語）
     - [Parakeet TDT-CTC ja](https://huggingface.co/sakasegawa/parakeet-tdt_ctc-0.6b-ja-GGUF)（日本語・短い発話向け）
     - [Qwen3-ASR 0.6B](https://huggingface.co/sakasegawa/Qwen3-ASR-0.6B-GGUF) / [1.7B](https://huggingface.co/sakasegawa/Qwen3-ASR-1.7B-GGUF)（多言語 / ヒント・プロンプト指定に対応）
