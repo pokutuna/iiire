@@ -11,7 +11,9 @@ struct RecognitionModel: Identifiable, Hashable {
     let takesKeywords: Bool
 
     static let all: [RecognitionModel] = [
+        .init(id: "haas-ja-v1.5", label: String(localized: "Haas ja v1.5 (ja, fast, 0.68 GB)"), takesPrompt: false, takesKeywords: true),
         .init(id: "haas-ja-v1.0", label: String(localized: "Haas ja v1.0 (ja, fast, 0.66 GB)"), takesPrompt: false, takesKeywords: true),
+        .init(id: "haas-ja-v1.0-dialogue", label: String(localized: "Haas ja v1.0 dialogue (ja, short replies, 0.66 GB)"), takesPrompt: false, takesKeywords: true),
         .init(id: "reazonspeech-v2", label: "ReazonSpeech v2 (ja, 0.66 GB)", takesPrompt: false, takesKeywords: false),
         .init(id: "parakeet-tdt_ctc-0.6b-ja", label: String(localized: "Parakeet TDT-CTC ja (ja, short utterances, 0.66 GB)"), takesPrompt: false, takesKeywords: false),
         .init(id: "qwen3-asr-0.6b", label: String(localized: "Qwen3-ASR 0.6B (multilingual, 0.84 GB)"), takesPrompt: true, takesKeywords: false),
@@ -170,7 +172,7 @@ enum SettingsKey {
 enum Defaults {
     /// 既定値。設定画面の @AppStorage の初期値もこれを使う (register した値が優先されるが、食い違わないように)
     enum Initial {
-        static let model = "haas-ja-v1.0"
+        static let model = "haas-ja-v1.5"
         static let language = "auto"
         static let outputMethod = OutputMethod.paste.rawValue
         static let soundCue = true
