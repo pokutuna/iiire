@@ -327,9 +327,11 @@ final class AppState: ObservableObject {
         let model = Defaults.model
         var options: [String: Any] = [:]
         let hint = Defaults.hint.trimmingCharacters(in: .whitespacesAndNewlines)
-        if model.takesPrompt {
-            if Defaults.language != "auto" { options["language"] = Defaults.language }
-            if !hint.isEmpty { options["prompt"] = hint }
+        if model.takesLanguage, Defaults.language != "auto" {
+            options["language"] = Defaults.language
+        }
+        if model.takesPrompt, !hint.isEmpty {
+            options["prompt"] = hint
         }
         if model.takesKeywords, !hint.isEmpty {
             options["keywords"] = hint

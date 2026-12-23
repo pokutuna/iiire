@@ -268,7 +268,7 @@ private struct RecognitionSettings: View {
                 }
                 LabeledContent("Model File") { modelFileStatus }
                 LabeledContent("Status", value: workerStatus)
-                if m.takesPrompt {
+                if m.takesLanguage {
                     Picker("Language", selection: $language) {
                         Text("Automatic").tag("auto")
                         Text("Japanese").tag("ja")

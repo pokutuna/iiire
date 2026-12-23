@@ -10,6 +10,9 @@
 "Clear" = "消去";
 "Clear History…" = "履歴を消去…";
 "Clear all history?" = "履歴をすべて消去しますか?";
+"Cohere Transcribe 2.0 (multilingual, 2.29 GB)" = "Cohere Transcribe 2.0 (多言語, 2.29 GB)";
+"Cohere Transcribe 2.0 Q4 (multilingual, 1.22 GB)" = "Cohere Transcribe 2.0 Q4 (多言語, 1.22 GB)";
+"Cohere Transcribe 2.0 nano (multilingual, 0.49 GB)" = "Cohere Transcribe 2.0 nano (多言語, 0.49 GB)";
 "Copy to clipboard only" = "クリップボードにコピーするだけ";
 "Eisu" = "英数";
 "English" = "英語";
@@ -23,6 +26,7 @@
 "Hotkey: %@" = "ホットキー: %@";
 "Japanese" = "日本語";
 "Kana" = "かな";
+"Kanaria v1.0 (ja, small, 0.28 GB)" = "Kanaria v1.0 (ja, 小さい, 0.28 GB)";
 "Language" = "言語";
 "Left ⇧" = "左 ⇧";
 "Left ⌃" = "左 ⌃";
