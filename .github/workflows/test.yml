@@ -1,9 +1,12 @@
 name: Test
 
 on:
+  # 文書と画像だけの変更では動かさない (macOS の runner は割り当てられずに失敗することがある)
   push:
     branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
   pull_request:
+    paths-ignore: ["**.md", "docs/**"]
 
 permissions:
   contents: read
