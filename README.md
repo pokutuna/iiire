@@ -85,7 +85,9 @@ defaults delete io.github.pokutuna.iiire     # 設定
     - [Haas ja v1.0 dialogue](https://huggingface.co/sakasegawa/Haas-ja-v1.0-dialogue-GGUF)（日本語・相づちや短い返事向け / DeNA による音声対話向けの調整版 / 「表記=読み」登録に対応）
     - [ReazonSpeech v2](https://huggingface.co/sakasegawa/reazonspeech-nemo-v2-GGUF)（日本語）
     - [Parakeet TDT-CTC ja](https://huggingface.co/sakasegawa/parakeet-tdt_ctc-0.6b-ja-GGUF)（日本語・短い発話向け）
+    - [Kanaria v1.0](https://huggingface.co/sakasegawa/kanaria-GGUF)（日本語・小さい）
     - [Qwen3-ASR 0.6B](https://huggingface.co/sakasegawa/Qwen3-ASR-0.6B-GGUF) / [1.7B](https://huggingface.co/sakasegawa/Qwen3-ASR-1.7B-GGUF)（多言語 / ヒント・プロンプト指定に対応）
+    - [Cohere Transcribe 2.0](https://huggingface.co/sakasegawa/cohere-transcribe-2.0-GGUF) / [nano](https://huggingface.co/sakasegawa/cohere-transcribe-2.0-nano-GGUF)（多言語 / フィラーを除く書き起こしモード `clean` に対応 / 2.0 には軽量な Q4 版もあり）
   - 書き起こしモードを選べるモデル（Haas ja v1.5 など）では「書き起こしモード」を選べます。モードの名前はモデルのものをそのまま表示します。Haas ja v1.5 の `verbatim`（既定）は「えーと」などのフィラーも含めて話したとおりに、`intended` はフィラーや言い直しを除いて書き起こします。選んだモードはモデルごとに保存されます。
 - **出力方法・アプリ別ルール（出力・アプリ）**
   - 「カーソル位置に入力（元のクリップボードを復元）」「入力してクリップボードにも残す」「クリップボードにコピーのみ」から選択できます。
