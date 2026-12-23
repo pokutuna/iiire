@@ -84,9 +84,24 @@ final class ShortcutRecorderTests: XCTestCase {
         XCTAssertNil(finished[0])
     }
 
+    func testModifierAloneIsRejectedWhenNotAllowed() {
+        model.allowsModifierOnly = false
+        flags(kVK_RightCommand, .command)
+        flags(kVK_RightCommand, [])
+        XCTAssertTrue(model.isRecording)
+        XCTAssertNotNil(model.message)
+        XCTAssertTrue(finished.isEmpty)
+    }
+
     func testComboDisplayName() {
         let s = Shortcut(kind: .combo, keyCode: UInt16(kVK_ANSI_D), modifiers: NSEvent.ModifierFlags([.command, .shift]).rawValue, keyLabel: "D")
         XCTAssertEqual(s.displayName, "⇧⌘D")
+    }
+
+    /// ⇧ を押すと文字が変わるキーも、押したキーの名前で出す
+    func testShiftedKeyIsNamedByItsUnshiftedCharacter() {
+        key(kVK_ANSI_8, "*", [.option, .shift, .command])
+        XCTAssertEqual(finished.first??.keyLabel, "8")
     }
 
     func testShiftAloneIsNotEnoughForAHotkey() {

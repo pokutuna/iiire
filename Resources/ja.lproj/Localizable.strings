@@ -144,3 +144,10 @@
 "This action can't be undone." = "この操作はもとに戻せません。";
 "Transcript Mode" = "書き起こしモード";
 "%@ (default)" = "%@ (既定)";
+"Paste Last Result" = "最後の結果を貼り付け";
+"Paste last result: %@" = "最後の結果を貼り付け: %@";
+"Pastes the most recent transcription at the cursor." = "直近の書き起こしを、今のカーソル位置に貼り付けます。";
+"No transcription to paste yet." = "貼り付ける書き起こしがありません";
+"A modifier key alone cannot be used here. Add another key." = "修飾キーだけでは登録できません。他のキーと組み合わせてください。";
+"This key is already used by the other shortcut." = "もう一方のショートカットで使っているキーです。";
+"Remove" = "解除";

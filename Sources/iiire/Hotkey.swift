@@ -32,6 +32,11 @@ struct Shortcut: Codable, Hashable {
         }
     }
 
+    /// 同じキーか。keyLabel は記録したときの配列によるので見ない
+    func isSameKey(as other: Shortcut) -> Bool {
+        kind == other.kind && keyCode == other.keyCode && modifierFlags == other.modifierFlags
+    }
+
     // MARK: 保存
 
     func encoded() -> String {
@@ -137,7 +142,8 @@ struct Shortcut: Codable, Hashable {
 
     static func keyLabel(for event: NSEvent) -> String {
         if let name = specialKeyName(event.keyCode) { return name }
-        let c = event.charactersIgnoringModifiers ?? ""
+        // charactersIgnoringModifiers は ⇧ を無視しない (⇧8 が "*" になる) ので、修飾なしの文字を求める
+        let c = event.characters(byApplyingModifiers: []) ?? event.charactersIgnoringModifiers ?? ""
         return c.isEmpty ? "key \(event.keyCode)" : c.uppercased()
     }
 }
@@ -155,6 +161,13 @@ final class HotkeyMonitor {
     private var hotKeyRef: EventHotKeyRef?
     private var handlerRef: EventHandlerRef?
     private var isDown = false
+    /// Carbon に登録する ID。届いたイベントがどのホットキーのものかを見分ける
+    private let id: UInt32
+    private static let signature = OSType(0x4949_5245) // 'IIRE'
+
+    init(id: UInt32) {
+        self.id = id
+    }
 
     /// 登録できなければ false (他のアプリが同じ組み合わせを使っているなど)
     @discardableResult
@@ -226,7 +239,14 @@ final class HotkeyMonitor {
             let monitor = Unmanaged<HotkeyMonitor>.fromOpaque(userData).takeUnretainedValue()
             let kind = GetEventKind(event)
             let time = GetEventTime(event)
-            MainActor.assumeIsolated {
+            var hotKey = EventHotKeyID()
+            let status = GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID),
+                                           nil, MemoryLayout<EventHotKeyID>.size, nil, &hotKey)
+            return MainActor.assumeIsolated {
+                // 他の HotkeyMonitor のキーなら、そちらのハンドラに回す
+                guard status == noErr, hotKey.signature == HotkeyMonitor.signature, hotKey.id == monitor.id else {
+                    return OSStatus(eventNotHandledErr)
+                }
                 if kind == UInt32(kEventHotKeyPressed), !monitor.isDown {
                     monitor.isDown = true
                     monitor.onPress?(time)
@@ -234,12 +254,12 @@ final class HotkeyMonitor {
                     monitor.isDown = false
                     monitor.onRelease?(time)
                 }
+                return noErr
             }
-            return noErr
         }, types.count, &types, me, &handlerRef)
 
-        let id = EventHotKeyID(signature: OSType(0x4949_5245), id: 1) // 'IIRE'
-        let status = RegisterEventHotKey(keyCode, modifiers, id, GetApplicationEventTarget(), 0, &hotKeyRef)
+        let hotKey = EventHotKeyID(signature: Self.signature, id: id)
+        let status = RegisterEventHotKey(keyCode, modifiers, hotKey, GetApplicationEventTarget(), 0, &hotKeyRef)
         return status == noErr
     }
 }

@@ -45,7 +45,12 @@ private struct GeneralSettings: View {
     @EnvironmentObject var state: AppState
 
     @AppStorage(SettingsKey.shortcut) private var shortcutJSON = ""
+    /// 登録できなかった理由と、保存しなかった理由
     @ViewState private var shortcutError: String?
+    @ViewState private var shortcutConflict: String?
+    @AppStorage(SettingsKey.pasteLastShortcut) private var pasteLastJSON = ""
+    @ViewState private var pasteLastError: String?
+    @ViewState private var pasteLastConflict: String?
     @AppStorage(SettingsKey.inputDeviceUID) private var inputDeviceUID = ""
     @AppStorage(SettingsKey.soundCue) private var soundCue = Defaults.Initial.soundCue
     @AppStorage(SettingsKey.startSound) private var startSound = Defaults.Initial.startSound
@@ -67,19 +72,15 @@ private struct GeneralSettings: View {
                 LabeledContent("Hotkey") {
                     VStack(alignment: .trailing, spacing: 4) {
                         ShortcutRecorderView(
-                            shortcut: Shortcut.decode(shortcutJSON) ?? Defaults.shortcut,
-                            onChange: { shortcutJSON = $0.encoded() },
-                            onRecordingChange: { recording in
-                                if recording {
-                                    shortcutError = nil
-                                    state.suspendHotkey()
-                                } else {
-                                    applyHotkey()
-                                }
-                            }
+                            shortcut: hotkey,
+                            onChange: { new in
+                                shortcutConflict = pasteLast.map(new.isSameKey) == true ? Self.conflictMessage : nil
+                                if shortcutConflict == nil { shortcutJSON = new.encoded() }
+                            },
+                            onRecordingChange: hotkeyRecordingChanged
                         )
-                        if let shortcutError {
-                            Text(shortcutError).font(.caption).foregroundStyle(.red)
+                        if let message = shortcutConflict ?? shortcutError {
+                            Text(message).font(.caption).foregroundStyle(.red)
                         }
                     }
                 }
@@ -93,6 +94,34 @@ private struct GeneralSettings: View {
                 }
             } footer: {
                 Text("Press to start or stop. Hold to record while held. Esc cancels.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
+            Section {
+                LabeledContent("Paste Last Result") {
+                    VStack(alignment: .trailing, spacing: 4) {
+                        ShortcutRecorderView(
+                            shortcut: pasteLast,
+                            defaultShortcut: nil,
+                            allowsModifierOnly: false,
+                            onRemove: {
+                                shortcutConflict = nil
+                                pasteLastConflict = nil
+                                pasteLastJSON = ""
+                            },
+                            onChange: { new in
+                                pasteLastConflict = new.isSameKey(as: hotkey) ? Self.conflictMessage : nil
+                                if pasteLastConflict == nil { pasteLastJSON = new.encoded() }
+                            },
+                            onRecordingChange: hotkeyRecordingChanged
+                        )
+                        if let message = pasteLastConflict ?? pasteLastError {
+                            Text(message).font(.caption).foregroundStyle(.red)
+                        }
+                    }
+                }
+            } footer: {
+                Text("Pastes the most recent transcription at the cursor.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 
@@ -154,12 +183,33 @@ private struct GeneralSettings: View {
         }
         .settingsForm()
         .onAppActive(perform: refresh)
-        .onChange(of: shortcutJSON) { applyHotkey() }
+        .onChange(of: shortcutJSON) { applyHotkeys() }
+        .onChange(of: pasteLastJSON) { applyHotkeys() }
     }
 
-    private func applyHotkey() {
-        shortcutError = state.applyHotkey()
-            ? nil : String(localized: "This shortcut cannot be registered. Another app may be using it.")
+    private var hotkey: Shortcut { Shortcut.decode(shortcutJSON) ?? Defaults.shortcut }
+    private var pasteLast: Shortcut? { Defaults.decodePasteLastShortcut(pasteLastJSON) }
+
+    private static var conflictMessage: String {
+        String(localized: "This key is already used by the other shortcut.")
+    }
+
+    private func hotkeyRecordingChanged(_ recording: Bool) {
+        if recording {
+            shortcutError = nil
+            shortcutConflict = nil
+            pasteLastError = nil
+            pasteLastConflict = nil
+            state.suspendHotkeys()
+        } else {
+            applyHotkeys()
+        }
+    }
+
+    private func applyHotkeys() {
+        let message = String(localized: "This shortcut cannot be registered. Another app may be using it.")
+        shortcutError = state.applyHotkey() ? nil : message
+        pasteLastError = state.applyPasteLastHotkey() ? nil : message
     }
 
     private func hudPositionField(_ title: LocalizedStringKey, axis: WritableKeyPath<CGPoint, CGFloat>) -> some View {
@@ -377,7 +427,7 @@ private struct OutputSettings: View {
                             key: Binding(get: { Shortcut.decode(pasteCustomKey) }, set: { pasteCustomKey = $0?.encoded() ?? "" }),
                             fallbackNote: "Until you record a key, ⌘V is sent with right ⌘.",
                             onRecordingChange: { recording in
-                                if recording { state.suspendHotkey() } else { _ = state.applyHotkey() }
+                                if recording { state.suspendHotkeys() } else { state.applyHotkeys() }
                             }
                         )
                     }
@@ -463,7 +513,7 @@ private struct AppRulesSettings: View {
                 ForEach(rules) { $rule in
                     AppRuleRow(rule: $rule, base: base, onRecordingChange: { recording in
                         // 送るキーを記録している間は、録音のホットキーを止める
-                        if recording { state.suspendHotkey() } else { _ = state.applyHotkey() }
+                        if recording { state.suspendHotkeys() } else { state.applyHotkeys() }
                     }, onRemove: {
                         rules.wrappedValue.removeAll { $0.bundleID == rule.bundleID }
                     })
