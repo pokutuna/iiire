@@ -1,27 +1,33 @@
 import AppKit
 import Carbon.HIToolbox
 
-/// 認識モデル。speech.cpp のカタログ名をそのまま使う。
+/// 認識モデル。speech.cpp のカタログ名 (`NAME` か、量子化の種類を選ぶ `NAME:TYPE`) をそのまま使う。
 struct RecognitionModel: Identifiable, Hashable {
     let id: String
     let label: String
+    /// 複数の言語を認識し、`language` オプションで選べるか (Qwen3-ASR、Cohere Transcribe)
+    let takesLanguage: Bool
     /// `prompt` オプションを受け付けるか (Qwen3-ASR)
     let takesPrompt: Bool
     /// `keywords` オプションを受け付けるか (Haas)
     let takesKeywords: Bool
 
     static let all: [RecognitionModel] = [
-        .init(id: "haas-ja-v1.5", label: String(localized: "Haas ja v1.5 (ja, fast, 0.68 GB)"), takesPrompt: false, takesKeywords: true),
-        .init(id: "haas-ja-v1.0", label: String(localized: "Haas ja v1.0 (ja, fast, 0.66 GB)"), takesPrompt: false, takesKeywords: true),
-        .init(id: "haas-ja-v1.0-dialogue", label: String(localized: "Haas ja v1.0 dialogue (ja, short replies, 0.66 GB)"), takesPrompt: false, takesKeywords: true),
-        .init(id: "reazonspeech-v2", label: "ReazonSpeech v2 (ja, 0.66 GB)", takesPrompt: false, takesKeywords: false),
-        .init(id: "parakeet-tdt_ctc-0.6b-ja", label: String(localized: "Parakeet TDT-CTC ja (ja, short utterances, 0.66 GB)"), takesPrompt: false, takesKeywords: false),
-        .init(id: "qwen3-asr-0.6b", label: String(localized: "Qwen3-ASR 0.6B (multilingual, 0.84 GB)"), takesPrompt: true, takesKeywords: false),
-        .init(id: "qwen3-asr-1.7b", label: String(localized: "Qwen3-ASR 1.7B (multilingual, 2.18 GB)"), takesPrompt: true, takesKeywords: false),
+        .init(id: "haas-ja-v1.5", label: String(localized: "Haas ja v1.5 (ja, fast, 0.68 GB)"), takesLanguage: false, takesPrompt: false, takesKeywords: true),
+        .init(id: "haas-ja-v1.0", label: String(localized: "Haas ja v1.0 (ja, fast, 0.66 GB)"), takesLanguage: false, takesPrompt: false, takesKeywords: true),
+        .init(id: "haas-ja-v1.0-dialogue", label: String(localized: "Haas ja v1.0 dialogue (ja, short replies, 0.66 GB)"), takesLanguage: false, takesPrompt: false, takesKeywords: true),
+        .init(id: "reazonspeech-v2", label: "ReazonSpeech v2 (ja, 0.66 GB)", takesLanguage: false, takesPrompt: false, takesKeywords: false),
+        .init(id: "parakeet-tdt_ctc-0.6b-ja", label: String(localized: "Parakeet TDT-CTC ja (ja, short utterances, 0.66 GB)"), takesLanguage: false, takesPrompt: false, takesKeywords: false),
+        .init(id: "kanaria-v1.0", label: String(localized: "Kanaria v1.0 (ja, small, 0.28 GB)"), takesLanguage: false, takesPrompt: false, takesKeywords: false),
+        .init(id: "qwen3-asr-0.6b", label: String(localized: "Qwen3-ASR 0.6B (multilingual, 0.84 GB)"), takesLanguage: true, takesPrompt: true, takesKeywords: false),
+        .init(id: "qwen3-asr-1.7b", label: String(localized: "Qwen3-ASR 1.7B (multilingual, 2.18 GB)"), takesLanguage: true, takesPrompt: true, takesKeywords: false),
+        .init(id: "cohere-transcribe-2.0", label: String(localized: "Cohere Transcribe 2.0 (multilingual, 2.29 GB)"), takesLanguage: true, takesPrompt: false, takesKeywords: false),
+        .init(id: "cohere-transcribe-2.0:q4_k", label: String(localized: "Cohere Transcribe 2.0 Q4 (multilingual, 1.22 GB)"), takesLanguage: true, takesPrompt: false, takesKeywords: false),
+        .init(id: "cohere-transcribe-2.0-nano", label: String(localized: "Cohere Transcribe 2.0 nano (multilingual, 0.49 GB)"), takesLanguage: true, takesPrompt: false, takesKeywords: false),
     ]
 
     static func find(_ id: String) -> RecognitionModel {
-        all.first { $0.id == id } ?? .init(id: id, label: id, takesPrompt: false, takesKeywords: false)
+        all.first { $0.id == id } ?? .init(id: id, label: id, takesLanguage: false, takesPrompt: false, takesKeywords: false)
     }
 }
 

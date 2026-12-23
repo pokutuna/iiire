@@ -1,6 +1,6 @@
 import Foundation
 
-/// モデルのファイルが手元にあるか。worker が使う既定の type のファイルについて
+/// モデルのファイルが手元にあるか
 struct ModelFile: Equatable {
     var fetched: Bool
     /// 途中まで取得したバイト数
@@ -19,7 +19,7 @@ struct ModelFile: Equatable {
 
 /// `speech models --json` で、モデルのファイルを取得済みか、どこまで取得したかを調べる
 enum ModelCatalog {
-    /// モデル名 → ファイルの状態。speech が見つからないか失敗したら空
+    /// モデル名 (`NAME` か `NAME:TYPE`) → ファイルの状態。speech が見つからないか失敗したら空
     @MainActor
     static func load() async -> [String: ModelFile] {
         guard let exe = SpeechWorker.resolveExecutable() else { return [:] }
@@ -48,6 +48,10 @@ enum ModelCatalog {
             // 名前だけで指定したときに使われる type のファイル
             guard let f = files.first(where: { $0.type == m.type }) ?? files.first else { continue }
             result[m.name] = ModelFile(fetched: f.fetched, partial: f.partial ?? 0, size: f.size)
+            for f in files {
+                guard let type = f.type else { continue }
+                result["\(m.name):\(type)"] = ModelFile(fetched: f.fetched, partial: f.partial ?? 0, size: f.size)
+            }
         }
         return result
     }
