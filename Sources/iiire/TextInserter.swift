@@ -12,10 +12,12 @@ enum InsertResult: Equatable {
 @MainActor
 enum TextInserter {
     /// 入力先 (最前面のアプリ) のルールを当てて入力する。
+    /// alwaysPaste なら、「コピーするだけ」のアプリにもペーストする。
     /// onResult はペーストのキーを送った時点で呼ぶ (クリップボードを戻すのを待たない)
-    static func insert(_ text: String, onResult: (InsertResult) -> Void) async {
+    static func insert(_ text: String, alwaysPaste: Bool = false, onResult: (InsertResult) -> Void) async {
         let target = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
-        let config = Defaults.outputConfig(for: target)
+        let rule = Defaults.outputConfig(for: target)
+        let config = alwaysPaste ? rule.pasting : rule
         Log.info("insert into \(target ?? "?"): output=\(config.output.rawValue) keystroke=\(config.keystroke.rawValue)\(config.customKey.map { " " + $0.displayName } ?? "")")
         await insert(text, config: config, onResult: onResult)
     }
@@ -94,6 +96,16 @@ enum TextInserter {
         e.cgEvent?.getIntegerValueField(.eventSourceUserData) == eventMarker
     }
 
+    /// ⌃⌥⇧⌘ が離されるまで待つ (押されたままだと、送ったペーストのキーを別の操作と取るアプリがある)。
+    /// 離されなくても 1 秒で戻る
+    static func waitForModifierRelease() async {
+        let modifiers: CGEventFlags = [.maskControl, .maskAlternate, .maskShift, .maskCommand]
+        for _ in 0..<50 {
+            if CGEventSource.flagsState(.hidSystemState).isDisjoint(with: modifiers) { return }
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+    }
+
     static var isTrusted: Bool { AXIsProcessTrusted() }
 
     static func requestAccessibility() {
@@ -132,8 +144,8 @@ enum TextInserter {
             Log.info("paste: accessibility not granted")
             return false
         }
-        guard !sendsHotkey(config) else {
-            Log.info("paste: the key to send is the recording hotkey")
+        guard !sendsHotkey(config, hotkeys: [Defaults.shortcut, Defaults.pasteLastShortcut].compactMap { $0 }) else {
+            Log.info("paste: the key to send is an iiire hotkey")
             return false
         }
         let interval = Defaults.pasteKeyIntervalMs
@@ -172,9 +184,12 @@ enum TextInserter {
         }
     }
 
-    /// 送るキーが録音のホットキーと同じか (同じなら、自分の送ったキーで録音が始まってしまう)
-    private static func sendsHotkey(_ config: OutputConfig) -> Bool {
-        let hotkey = Defaults.shortcut
+    /// 送るキーが iiire のホットキーと同じか (同じなら、自分の送ったキーで録音や貼り付けが始まってしまう)
+    static func sendsHotkey(_ config: OutputConfig, hotkeys: [Shortcut]) -> Bool {
+        hotkeys.contains { sendsHotkey(config, hotkey: $0) }
+    }
+
+    private static func sendsHotkey(_ config: OutputConfig, hotkey: Shortcut) -> Bool {
         guard hotkey.kind == .combo else { return false }
         switch config.keystroke {
         case .custom:

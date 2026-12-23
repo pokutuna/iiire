@@ -83,6 +83,7 @@ private struct MenuContent: View {
     @Environment(\.openSettings) private var openSettings
     /// 設定画面でホットキーを変えたら、メニューの表示も変える
     @AppStorage(SettingsKey.shortcut) private var shortcutJSON = ""
+    @AppStorage(SettingsKey.pasteLastShortcut) private var pasteLastJSON = ""
 
     var body: some View {
         Text(statusText)
@@ -92,6 +93,9 @@ private struct MenuContent: View {
         }
         .disabled(state.phase == .transcribing)
         Text("Hotkey: \((Shortcut.decode(shortcutJSON) ?? Defaults.shortcut).displayName)")
+        if let pasteLast = Defaults.decodePasteLastShortcut(pasteLastJSON) {
+            Text("Paste last result: \(pasteLast.displayName)")
+        }
 
         if !state.history.isEmpty {
             Divider()

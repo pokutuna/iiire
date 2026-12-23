@@ -148,6 +148,13 @@ struct OutputConfig: Equatable {
         return config
     }
 
+    /// 必ずペーストする設定。「コピーするだけ」なら、送り方はそのままでペーストに変える
+    var pasting: OutputConfig {
+        var config = self
+        if config.output == .clipboard { config.output = .paste }
+        return config
+    }
+
     /// 送り方の表示。記録したキーならそのキーも出す
     var keystrokeLabel: String {
         guard keystroke == .custom, let customKey else { return keystroke.label }
@@ -161,6 +168,7 @@ enum SettingsKey {
     static let hint = "hint"
     static let transcriptModes = "transcriptModes"
     static let shortcut = "shortcut"
+    static let pasteLastShortcut = "pasteLastShortcut"
     static let inputDeviceUID = "inputDeviceUID"
     static let outputMethod = "outputMethod"
     static let soundCue = "soundCue"
@@ -201,6 +209,7 @@ enum Defaults {
             SettingsKey.hint: "",
             SettingsKey.transcriptModes: Initial.transcriptModes,
             SettingsKey.shortcut: "",
+            SettingsKey.pasteLastShortcut: "",
             SettingsKey.inputDeviceUID: "",
             SettingsKey.outputMethod: Initial.outputMethod,
             SettingsKey.soundCue: Initial.soundCue,
@@ -227,6 +236,13 @@ enum Defaults {
     /// モデルごとに選んだ書き起こしのモード
     static var transcriptModes: [String: String] { SavedTranscriptModes.decode(string(SettingsKey.transcriptModes)) }
     static var shortcut: Shortcut { Shortcut.decode(string(SettingsKey.shortcut)) ?? .default }
+    /// 最後の書き起こしを貼り付けるショートカット。未設定なら nil
+    static var pasteLastShortcut: Shortcut? { decodePasteLastShortcut(string(SettingsKey.pasteLastShortcut)) }
+    /// 修飾キー単独は、他のショートカットを押すたびに貼り付けてしまうので使わない
+    static func decodePasteLastShortcut(_ json: String) -> Shortcut? {
+        guard let s = Shortcut.decode(json), s.kind == .combo, !s.lacksModifier else { return nil }
+        return s
+    }
     static var inputDeviceUID: String { string(SettingsKey.inputDeviceUID) }
     static var soundCue: Bool { UserDefaults.standard.bool(forKey: SettingsKey.soundCue) }
     /// 吹き出しの下辺中央を、画面の左上からの割合で保存する。未設定なら下部中央に出す

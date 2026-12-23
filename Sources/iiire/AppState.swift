@@ -26,7 +26,10 @@ final class AppState: ObservableObject {
 
     private let worker = SpeechWorker()
     private let recorder = AudioRecorder()
-    private let hotkeys = HotkeyMonitor()
+    private let hotkeys = HotkeyMonitor(id: 1)
+    private let pasteLastHotkey = HotkeyMonitor(id: 2)
+    /// 貼り付けのキーを押した後、修飾キーが離されるのを待っている
+    private var pasteLastWaiting = false
     private lazy var hud = HUDController(state: self)
     private var escMonitors: [Any] = []
 
@@ -61,6 +64,7 @@ final class AppState: ObservableObject {
         hotkeys.onPress = { [weak self] in self?.hotkeyPressed(at: $0) }
         hotkeys.onRelease = { [weak self] in self?.hotkeyReleased(at: $0) }
         hotkeys.onInterrupted = { [weak self] in self?.hotkeyInterrupted() }
+        pasteLastHotkey.onRelease = { [weak self] _ in self?.pasteLastResult() }
     }
 
     func setHUDPosition(_ position: CGPoint?) {
@@ -78,7 +82,7 @@ final class AppState: ObservableObject {
         if !TextInserter.isTrusted {
             TextInserter.requestAccessibility()
         }
-        applyHotkey()
+        applyHotkeys()
         restartWorker()
         watchAccessibility()
     }
@@ -91,7 +95,7 @@ final class AppState: ObservableObject {
                 try? await Task.sleep(for: .seconds(2))
             }
             Log.info("accessibility granted; reinstalling hotkey monitor")
-            applyHotkey()
+            applyHotkeys()
         }
     }
 
@@ -108,9 +112,25 @@ final class AppState: ObservableObject {
         return ok
     }
 
+    /// 最後の書き起こしを貼り付けるショートカットを監視し直す。登録できなければ false (未設定なら true)
+    @discardableResult
+    func applyPasteLastHotkey() -> Bool {
+        pasteLastHotkey.stop()
+        guard let shortcut = Defaults.pasteLastShortcut else { return true }
+        let ok = !shortcut.isSameKey(as: Defaults.shortcut) && pasteLastHotkey.start(shortcut)
+        Log.info("paste-last hotkey \(ok ? "registered" : "failed to register"): \(shortcut.displayName)")
+        return ok
+    }
+
+    func applyHotkeys() {
+        applyHotkey()
+        applyPasteLastHotkey()
+    }
+
     /// 設定画面でショートカットを記録している間は、今のホットキーを止める
-    func suspendHotkey() {
+    func suspendHotkeys() {
         hotkeys.stop()
+        pasteLastHotkey.stop()
     }
 
     func restartWorker() {
@@ -213,6 +233,34 @@ final class AppState: ObservableObject {
 
     func clearHistory() {
         history.removeAll()
+    }
+
+    /// 最後の書き起こしを、今のカーソル位置に貼り付ける
+    private func pasteLastResult() {
+        guard phase == .idle, !pasteLastWaiting else {
+            Log.info("paste last: ignored (phase=\(phase))")
+            return
+        }
+        guard let text = history.first else {
+            Log.info("paste last: no history")
+            SoundCue.playCancel()
+            hud.flash(String(localized: "No transcription to paste yet."))
+            return
+        }
+        pasteLastWaiting = true
+        Task {
+            await TextInserter.waitForModifierRelease()
+            pasteLastWaiting = false
+            // 待つ間に録音が始まっていたらやめる
+            guard phase == .idle else { return }
+            Log.info("paste last: \(text.count) chars")
+            await TextInserter.insert(text, alwaysPaste: true) { [weak self] in self?.showInserted($0, text: text) }
+        }
+    }
+
+    private func showInserted(_ result: InsertResult, text: String) {
+        if result == .notPasted { SoundCue.playCancel() } else { SoundCue.playDone() }
+        hud.showResult(result, text: text)
     }
 
     // MARK: - ホットキー
@@ -362,10 +410,7 @@ final class AppState: ObservableObject {
                     if history.count > 10 { history.removeLast() }
                     hud.expectResult()
                     setPhase(.idle)
-                    await TextInserter.insert(text) { [weak self] result in
-                        if result == .notPasted { SoundCue.playCancel() } else { SoundCue.playDone() }
-                        self?.hud.showResult(result, text: text)
-                    }
+                    await TextInserter.insert(text) { [weak self] in self?.showInserted($0, text: text) }
                 } else {
                     SoundCue.playCancel()
                     setPhase(.idle)

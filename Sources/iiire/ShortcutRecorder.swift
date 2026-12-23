@@ -11,6 +11,8 @@ final class ShortcutRecorderModel: ObservableObject {
     @Published var message: String?
     /// ⇧ だけを修飾キーにした組み合わせを受け付けるか (送るキーなら受け付ける。ホットキーなら大文字の入力を奪うので受け付けない)
     var allowsShiftOnly = false
+    /// 修飾キー単独を受け付けるか
+    var allowsModifierOnly = true
 
     /// 記録が終わったとき (確定でも取り消しでも) に呼ぶ。確定なら値が入る
     var onFinish: ((Shortcut?) -> Void)?
@@ -75,11 +77,14 @@ final class ShortcutRecorderModel: ObservableObject {
         if heldModifierKeys.isEmpty {
             // 修飾キーだけを押して離した
             if !gestureHadKey, let only = gestureModifierKeys.first {
-                if gestureModifierKeys.count == 1 {
+                if !allowsModifierOnly {
+                    message = String(localized: "A modifier key alone cannot be used here. Add another key.")
+                } else if gestureModifierKeys.count == 1 {
                     finish(Shortcut(kind: .modifierOnly, keyCode: only, modifiers: 0, keyLabel: ""))
                     return
+                } else {
+                    message = String(localized: "Only one modifier key can be used on its own.")
                 }
-                message = String(localized: "Only one modifier key can be used on its own.")
             }
             preview = ""
         } else {
@@ -133,6 +138,9 @@ struct ShortcutRecorderView: View {
     /// 「既定に戻す」で戻す値。nil ならボタンを出さない
     var defaultShortcut: Shortcut? = .default
     var allowsShiftOnly = false
+    var allowsModifierOnly = true
+    /// 未設定に戻す。nil ならボタンを出さない
+    var onRemove: (() -> Void)?
     let onChange: (Shortcut) -> Void
     /// 記録を始める・終える。記録中は今のホットキーを止める
     let onRecordingChange: (Bool) -> Void
@@ -168,12 +176,16 @@ struct ShortcutRecorderView: View {
                             onRecordingChange(false)
                         }
                         model.allowsShiftOnly = allowsShiftOnly
+                        model.allowsModifierOnly = allowsModifierOnly
                         // 先に始める。他の行の記録を終わらせ、その終わりの通知 (ホットキーを戻す) を先に済ませる
                         model.start()
                         onRecordingChange(true)
                     }
                     if let defaultShortcut, shortcut != defaultShortcut {
                         Button("Reset to Default") { onChange(defaultShortcut) }
+                    }
+                    if let onRemove, shortcut != nil {
+                        Button("Remove", action: onRemove)
                     }
                 }
             }
