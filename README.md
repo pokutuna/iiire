@@ -98,13 +98,19 @@ defaults delete io.github.pokutuna.iiire     # 設定
 |---|---|---|---|---|
 | [Haas ja v1.5](https://huggingface.co/sakasegawa/Haas-ja-v1.5-GGUF) (既定) | 日本語 | 0.68 GB | 5.19% | 語彙の登録、フィラーの除去 |
 | [Haas ja v1.0](https://huggingface.co/sakasegawa/Haas-ja-v1.0-GGUF) | 日本語 | 0.66 GB | 6.13% | 語彙の登録 |
+| [Kanaria v1.0](https://huggingface.co/sakasegawa/kanaria-GGUF) | 日本語 | 0.28 GB | 6.28% | 最も小さいモデル |
 | [Haas ja v1.0 dialogue](https://huggingface.co/sakasegawa/Haas-ja-v1.0-dialogue-GGUF) | 日本語 | 0.66 GB | 6.71% | 語彙の登録。DeNA が相づちや短い返事向けに調整したモデル |
 | [Parakeet TDT-CTC ja](https://huggingface.co/sakasegawa/parakeet-tdt_ctc-0.6b-ja-GGUF) | 日本語 | 0.66 GB | 7.23% | 短い発話向け |
 | [ReazonSpeech v2](https://huggingface.co/sakasegawa/reazonspeech-nemo-v2-GGUF) | 日本語 | 0.66 GB | 9.85% | |
+| [Cohere Transcribe 2.0](https://huggingface.co/sakasegawa/cohere-transcribe-2.0-GGUF) | 多言語 | 2.29 GB | 5.73% | フィラーの除去 |
+| [Cohere Transcribe 2.0](https://huggingface.co/sakasegawa/cohere-transcribe-2.0-GGUF) Q4 | 多言語 | 1.22 GB | 5.77% | フィラーの除去。Cohere Transcribe 2.0 の軽量版 |
 | [Qwen3-ASR 1.7B](https://huggingface.co/sakasegawa/Qwen3-ASR-1.7B-GGUF) | 多言語 | 2.18 GB | 7.51% | ヒントの指定 |
+| [Cohere Transcribe 2.0 nano](https://huggingface.co/sakasegawa/cohere-transcribe-2.0-nano-GGUF) | 多言語 | 0.49 GB | 8.02% | フィラーの除去 |
 | [Qwen3-ASR 0.6B](https://huggingface.co/sakasegawa/Qwen3-ASR-0.6B-GGUF) | 多言語 | 0.84 GB | 9.69% | ヒントの指定 |
 
 誤り率は、speech.cpp v0.20.0 の[ドキュメント](https://github.com/nyosegawa/speech.cpp/tree/v0.20.0/docs/models)にある [asr-ja-bench](https://huggingface.co/datasets/third-intelligence/asr-ja-bench) での文字誤り率 (CER) です。値が小さいほど正確です。
+
+多言語のモデルでは、「言語」で自動、日本語、英語のいずれかを選べます。Cohere Transcribe は、4 秒より短い音声では言語を指定したほうが正確に書き起こせます。
 
 #### 語彙とヒント
 
@@ -121,7 +127,7 @@ Qwen3-ASR では、同じ欄が「ヒント」になり、固有名詞や用語�
 
 #### 書き起こしモード
 
-Haas ja v1.5 では、書き起こしモードを選べます。
+Haas ja v1.5 と Cohere Transcribe 2.0 では、書き起こしモードを選べます。選んだモードはモデルごとに保存されます。次の表は Haas ja v1.5 の例です。
 
 | モード | 「えーと、明日の東京は晴れるでしょう。」と話したときの結果 |
 |---|---|
@@ -129,6 +135,8 @@ Haas ja v1.5 では、書き起こしモードを選べます。
 | `intended` | 明日の東京は晴れるでしょう。 |
 
 `intended` は、フィラーや言い直しを除くために文を書き換えます。話したとおりの記録が必要なときは `verbatim` を使ってください。
+
+Cohere Transcribe 2.0 のモードは `verbatim` (既定) と `clean` です。`clean` は、フィラーと言葉の繰り返しを除きます。
 
 ### 出力方法
 
